@@ -47,4 +47,38 @@ public interface VehiculeRepository extends JpaRepository<Vehicule, Long> {
             """)
     List<Vehicule> findDisponiblesEntre(@Param("dateDebut") LocalDate dateDebut,
                                         @Param("dateFin") LocalDate dateFin);
+
+    // ===== Atelier Keywords =====
+    // 1 : marque précise
+    List<Vehicule> findByMarqueIgnoreCase(String marque);
+
+    // 5 : marque contient une chaîne
+    List<Vehicule> findByMarqueContainingIgnoreCase(String valeur);
+
+    // 6 : modèle commence par une chaîne
+    List<Vehicule> findByModeleStartingWithIgnoreCase(String valeur);
+
+    // 8 : tarif > montant
+    List<Vehicule> findByTarifJournalierGreaterThan(BigDecimal montant);
+
+    // 9 : tarif < montant
+    List<Vehicule> findByTarifJournalierLessThan(BigDecimal montant);
+
+    // 10 : tarif >= montant
+    List<Vehicule> findByTarifJournalierGreaterThanEqual(BigDecimal montant);
+
+    // 11 : marque ET statut
+    List<Vehicule> findByMarqueIgnoreCaseAndStatut(String marque, StatutVehicule statut);
+
+    // 12 : catégorie1 OU catégorie2
+    List<Vehicule> findByCategorieOrCategorie(CategorieVehicule categorie1, CategorieVehicule categorie2);
+
+    // 13 : marque ET tarif < montant
+    List<Vehicule> findByMarqueIgnoreCaseAndTarifJournalierLessThan(String marque, BigDecimal montant);
+
+    // 17 : véhicules d'un statut, tarif croissant
+    List<Vehicule> findByStatutOrderByTarifJournalierAsc(StatutVehicule statut);
+
+    // 18 : tous les véhicules, tarif décroissant
+    List<Vehicule> findAllByOrderByTarifJournalierDesc();
 }

@@ -16,10 +16,7 @@ import tn.esprit.autoloc.service.support.EntityLoader;
 
 import java.util.List;
 
-/**
- * Bean Spring (@Service, singleton). Toutes les dépendances sont injectées par le constructeur
- * généré par Lombok : elles sont finales, obligatoires et remplaçables par des mocks dans les tests.
- */
+
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -76,6 +73,12 @@ public class AgenceServiceImpl implements IAgenceService {
     @Transactional(readOnly = true)
     public List<AgenceResponse> searchByNom(String nom) {
         return agenceRepository.findByNomContainingIgnoreCase(nom).stream().map(mapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgenceResponse> nomSeTerminePar(String valeur) {
+        return agenceRepository.findByNomEndingWithIgnoreCase(valeur).stream().map(mapper::toResponse).toList();
     }
 
     private Agence charger(Long id) {

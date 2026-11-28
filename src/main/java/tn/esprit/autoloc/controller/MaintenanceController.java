@@ -85,4 +85,12 @@ public class MaintenanceController {
             @RequestParam("fin") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fin) {
         return maintenanceService.findEntre(debut, fin);
     }
+
+    @Operation(summary = "16 - Maintenances dont la date de fin est entre deux dates (yyyy-MM-dd)")
+    @GetMapping("/fin-entre")
+    public List<MaintenanceResponse> finEntre(
+            @RequestParam("debut") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate debut,
+            @RequestParam("fin") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fin) {
+        return maintenanceService.finEntre(debut, fin);
+    }
 }

@@ -23,11 +23,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Atelier GoF/SOLID, partie B (SRP + DIP) : opérations métier sur les véhicules uniquement.
- * Validation -> VehiculeValidator ; journalisation -> JournalisationService ; prix -> TarificationService.
- * DIP : dépend de l'interface VehiculeRepository, injectée par Spring via le constructeur (@RequiredArgsConstructor).
- */
+
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -133,6 +129,78 @@ public class VehiculeServiceImpl implements IVehiculeService {
     public List<VehiculeResponse> findDisponibles(LocalDate dateDebut, LocalDate dateFin) {
         periodeValidator.verifier(dateDebut, dateFin);
         return vehiculeRepository.findDisponiblesEntre(dateDebut, dateFin).stream().map(mapper::toResponse).toList();
+    }
+
+    // ===== Atelier Keywords =====
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponse> findByMarque(String marque) {
+        return versResponses(vehiculeRepository.findByMarqueIgnoreCase(marque));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponse> marqueContient(String valeur) {
+        return versResponses(vehiculeRepository.findByMarqueContainingIgnoreCase(valeur));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponse> modeleCommencePar(String valeur) {
+        return versResponses(vehiculeRepository.findByModeleStartingWithIgnoreCase(valeur));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponse> tarifSuperieurA(BigDecimal montant) {
+        return versResponses(vehiculeRepository.findByTarifJournalierGreaterThan(montant));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponse> tarifInferieurA(BigDecimal montant) {
+        return versResponses(vehiculeRepository.findByTarifJournalierLessThan(montant));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponse> tarifSuperieurOuEgalA(BigDecimal montant) {
+        return versResponses(vehiculeRepository.findByTarifJournalierGreaterThanEqual(montant));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponse> disponiblesParMarque(String marque) {
+        return versResponses(vehiculeRepository.findByMarqueIgnoreCaseAndStatut(marque, StatutVehicule.DISPONIBLE));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponse> deuxCategories(CategorieVehicule categorie1, CategorieVehicule categorie2) {
+        return versResponses(vehiculeRepository.findByCategorieOrCategorie(categorie1, categorie2));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponse> marqueEtTarifInferieurA(String marque, BigDecimal montant) {
+        return versResponses(vehiculeRepository.findByMarqueIgnoreCaseAndTarifJournalierLessThan(marque, montant));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponse> disponiblesTriesParTarifCroissant() {
+        return versResponses(vehiculeRepository.findByStatutOrderByTarifJournalierAsc(StatutVehicule.DISPONIBLE));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponse> triesParTarifDecroissant() {
+        return versResponses(vehiculeRepository.findAllByOrderByTarifJournalierDesc());
+    }
+
+    /** Conversion entités -> DTO (évite de répéter stream().map().toList() dans chaque méthode). */
+    private List<VehiculeResponse> versResponses(List<Vehicule> vehicules) {
+        return vehicules.stream().map(mapper::toResponse).toList();
     }
 
     private Vehicule charger(Long id) {

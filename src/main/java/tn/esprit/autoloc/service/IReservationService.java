@@ -8,7 +8,6 @@ import tn.esprit.autoloc.dto.ReservationResponse;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Création, modification, suppression et consultation. Le cycle de vie est dans {@link IReservationWorkflowService}. */
 public interface IReservationService extends Consultable<ReservationResponse, Long>, Supprimable<Long> {
 
     ReservationResponse creer(ReservationRequest request);
@@ -22,4 +21,9 @@ public interface IReservationService extends Consultable<ReservationResponse, Lo
     List<ReservationResponse> findByStatut(StatutReservation statut);
 
     List<ReservationResponse> findEntre(LocalDate debut, LocalDate fin);
+
+    // ===== Atelier Keywords =====
+    List<ReservationResponse> debutApres(LocalDate date);
+
+    List<ReservationResponse> finAvant(LocalDate date);
 }

@@ -122,4 +122,73 @@ public class VehiculeController {
                                           @RequestParam("statut") StatutVehicule statut) {
         return gestionService.changerStatut(idVehicule, statut);
     }
+
+    // ===== Atelier Keywords =====
+    @Operation(summary = "1 - Véhicules d'une marque précise")
+    @GetMapping("/marque/{marque}")
+    public List<VehiculeResponse> findByMarque(@PathVariable("marque") String marque) {
+        return vehiculeService.findByMarque(marque);
+    }
+
+    @Operation(summary = "5 - Véhicules dont la marque contient une chaîne")
+    @GetMapping("/marque-contient")
+    public List<VehiculeResponse> marqueContient(@RequestParam("valeur") String valeur) {
+        return vehiculeService.marqueContient(valeur);
+    }
+
+    @Operation(summary = "6 - Véhicules dont le modèle commence par une chaîne")
+    @GetMapping("/modele-commence")
+    public List<VehiculeResponse> modeleCommencePar(@RequestParam("valeur") String valeur) {
+        return vehiculeService.modeleCommencePar(valeur);
+    }
+
+    @Operation(summary = "8 - Véhicules dont le tarif est supérieur à un montant (ex. 100)")
+    @GetMapping("/tarif-superieur")
+    public List<VehiculeResponse> tarifSuperieurA(@RequestParam("montant") BigDecimal montant) {
+        return vehiculeService.tarifSuperieurA(montant);
+    }
+
+    @Operation(summary = "9 - Véhicules dont le tarif est inférieur à un montant (ex. 50)")
+    @GetMapping("/tarif-inferieur")
+    public List<VehiculeResponse> tarifInferieurA(@RequestParam("montant") BigDecimal montant) {
+        return vehiculeService.tarifInferieurA(montant);
+    }
+
+    @Operation(summary = "10 - Véhicules dont le tarif est supérieur ou égal à un montant (ex. 80)")
+    @GetMapping("/tarif-superieur-egal")
+    public List<VehiculeResponse> tarifSuperieurOuEgalA(@RequestParam("montant") BigDecimal montant) {
+        return vehiculeService.tarifSuperieurOuEgalA(montant);
+    }
+
+    @Operation(summary = "11 - Véhicules DISPONIBLES d'une marque donnée")
+    @GetMapping("/marque/{marque}/disponibles")
+    public List<VehiculeResponse> disponiblesParMarque(@PathVariable("marque") String marque) {
+        return vehiculeService.disponiblesParMarque(marque);
+    }
+
+    @Operation(summary = "12 - Véhicules de la catégorie 1 OU de la catégorie 2 (ex. SUV, BERLINE)")
+    @GetMapping("/categories")
+    public List<VehiculeResponse> deuxCategories(@RequestParam("categorie1") CategorieVehicule categorie1,
+                                                 @RequestParam("categorie2") CategorieVehicule categorie2) {
+        return vehiculeService.deuxCategories(categorie1, categorie2);
+    }
+
+    @Operation(summary = "13 - Véhicules d'une marque ET dont le tarif est inférieur à un montant (ex. 100)")
+    @GetMapping("/marque-tarif-inferieur")
+    public List<VehiculeResponse> marqueEtTarifInferieurA(@RequestParam("marque") String marque,
+                                                          @RequestParam("montant") BigDecimal montant) {
+        return vehiculeService.marqueEtTarifInferieurA(marque, montant);
+    }
+
+    @Operation(summary = "17 - Véhicules disponibles triés par tarif croissant")
+    @GetMapping("/disponibles/tri-tarif-croissant")
+    public List<VehiculeResponse> disponiblesTriesParTarifCroissant() {
+        return vehiculeService.disponiblesTriesParTarifCroissant();
+    }
+
+    @Operation(summary = "18 - Tous les véhicules triés par tarif décroissant")
+    @GetMapping("/tri-tarif-decroissant")
+    public List<VehiculeResponse> triesParTarifDecroissant() {
+        return vehiculeService.triesParTarifDecroissant();
+    }
 }

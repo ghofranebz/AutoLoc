@@ -12,11 +12,7 @@ import tn.esprit.autoloc.service.IAgenceService;
 
 import java.util.List;
 
-/**
- * Couche présentation : reçoit la requête HTTP, délègue au service (injecté par constructeur,
- * via l'INTERFACE : DIP) et renvoie un DTO sérialisé en JSON.
- * URL de base : http://localhost:8081/api/agences
- */
+
 @Tag(name = "Agences", description = "Gestion des agences de location")
 @RestController
 @RequestMapping("/api/agences")
@@ -67,5 +63,12 @@ public class AgenceController {
     @GetMapping("/recherche")
     public List<AgenceResponse> searchByNom(@RequestParam("nom") String nom) {
         return agenceService.searchByNom(nom);
+    }
+
+    // ===== Atelier Keywords =====
+    @Operation(summary = "7 - Agences dont le nom se termine par une chaîne")
+    @GetMapping("/nom-termine")
+    public List<AgenceResponse> nomSeTerminePar(@RequestParam("valeur") String valeur) {
+        return agenceService.nomSeTerminePar(valeur);
     }
 }

@@ -32,4 +32,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     boolean existsChevauchement(@Param("idVehicule") Long idVehicule,
                                 @Param("dateDebut") LocalDate dateDebut,
                                 @Param("dateFin") LocalDate dateFin);
+
+
+    List<Reservation> findByDateDebutAfter(LocalDate date);
+
+
+    List<Reservation> findByDateFinBefore(LocalDate date);
 }

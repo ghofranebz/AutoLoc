@@ -15,6 +15,7 @@ import tn.esprit.autoloc.repository.VehiculeRepository;
 import tn.esprit.autoloc.service.IMaintenanceService;
 import tn.esprit.autoloc.service.support.EntityLoader;
 import tn.esprit.autoloc.service.support.Fuseau;
+
 import java.time.LocalDate;
 import java.util.List;
 
@@ -40,7 +41,6 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
         return mapper.toResponse(charger(id));
     }
 
-    /** Ouvre une maintenance : le véhicule passe au statut MAINTENANCE. */
     @Override
     public MaintenanceResponse demarrer(Long idVehicule, MaintenanceRequest request) {
         Vehicule vehicule = loader.charger(vehiculeRepository, idVehicule, "Vehicule");
@@ -52,7 +52,8 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
         }
         Maintenance maintenance = mapper.toEntity(request);
         if (maintenance.getDateDebut() == null) {
-            maintenance.setDateDebut(LocalDate.now(Fuseau.TUNIS));        }
+            maintenance.setDateDebut(LocalDate.now(Fuseau.TUNIS));
+        }
         maintenance.setVehicule(vehicule);
         vehicule.setStatut(StatutVehicule.MAINTENANCE);
         return mapper.toResponse(maintenanceRepository.save(maintenance));
@@ -65,7 +66,8 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
         if (maintenance.getDateFin() != null) {
             throw new BusinessRuleException("La maintenance " + id + " est déjà terminée");
         }
-        LocalDate fin = dateFin != null ? dateFin : LocalDate.now(Fuseau.TUNIS);        if (fin.isBefore(maintenance.getDateDebut())) {
+        LocalDate fin = dateFin != null ? dateFin : LocalDate.now(Fuseau.TUNIS);
+        if (fin.isBefore(maintenance.getDateDebut())) {
             throw new BusinessRuleException("La date de fin ne peut pas précéder la date de début");
         }
         maintenance.setDateFin(fin);
@@ -109,6 +111,12 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
     @Transactional(readOnly = true)
     public List<MaintenanceResponse> findEntre(LocalDate debut, LocalDate fin) {
         return maintenanceRepository.findByDateDebutBetween(debut, fin).stream().map(mapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<MaintenanceResponse> finEntre(LocalDate debut, LocalDate fin) {
+        return maintenanceRepository.findByDateFinBetween(debut, fin).stream().map(mapper::toResponse).toList();
     }
 
     private Maintenance charger(Long id) {

@@ -13,4 +13,6 @@ public interface IAgenceService extends Consultable<AgenceResponse, Long>,
     List<AgenceResponse> findByVille(String ville);
 
     List<AgenceResponse> searchByNom(String nom);
+
+    List<AgenceResponse> nomSeTerminePar(String valeur);
 }

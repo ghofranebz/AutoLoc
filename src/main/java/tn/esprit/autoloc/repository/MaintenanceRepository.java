@@ -10,8 +10,11 @@ public interface MaintenanceRepository extends JpaRepository<Maintenance, Long> 
 
     List<Maintenance> findByVehicule_IdVehicule(Long idVehicule);
 
-    // Maintenances en cours : dateFin non renseignée
+
     List<Maintenance> findByDateFinIsNull();
 
     List<Maintenance> findByDateDebutBetween(LocalDate debut, LocalDate fin);
+
+
+    List<Maintenance> findByDateFinBetween(LocalDate debut, LocalDate fin);
 }

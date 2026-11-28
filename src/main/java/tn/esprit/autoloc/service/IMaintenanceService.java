@@ -18,4 +18,7 @@ public interface IMaintenanceService extends Consultable<MaintenanceResponse, Lo
     List<MaintenanceResponse> findByVehicule(Long idVehicule);
 
     List<MaintenanceResponse> findEntre(LocalDate debut, LocalDate fin);
+
+    // ===== Atelier Keywords =====
+    List<MaintenanceResponse> finEntre(LocalDate debut, LocalDate fin);
 }

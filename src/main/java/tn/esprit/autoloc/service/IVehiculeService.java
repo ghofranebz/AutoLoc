@@ -24,4 +24,26 @@ public interface IVehiculeService extends Consultable<VehiculeResponse, Long>,
     List<VehiculeResponse> findByTarif(BigDecimal min, BigDecimal max);
 
     List<VehiculeResponse> findDisponibles(LocalDate dateDebut, LocalDate dateFin);
+
+    List<VehiculeResponse> findByMarque(String marque);
+
+    List<VehiculeResponse> marqueContient(String valeur);
+
+    List<VehiculeResponse> modeleCommencePar(String valeur);
+
+    List<VehiculeResponse> tarifSuperieurA(BigDecimal montant);
+
+    List<VehiculeResponse> tarifInferieurA(BigDecimal montant);
+
+    List<VehiculeResponse> tarifSuperieurOuEgalA(BigDecimal montant);
+
+    List<VehiculeResponse> disponiblesParMarque(String marque);
+
+    List<VehiculeResponse> deuxCategories(CategorieVehicule categorie1, CategorieVehicule categorie2);
+
+    List<VehiculeResponse> marqueEtTarifInferieurA(String marque, BigDecimal montant);
+
+    List<VehiculeResponse> disponiblesTriesParTarifCroissant();
+
+    List<VehiculeResponse> triesParTarifDecroissant();
 }

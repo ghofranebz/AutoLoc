@@ -24,12 +24,7 @@ import tn.esprit.autoloc.service.validation.ReservationValidator;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * SRP : ce service orchestre « charger -> valider -> enregistrer ».
- * La validation est déléguée à {@link ReservationValidator}, les transitions de statut
- * à ReservationWorkflowServiceImpl.
- * DIP : toutes les dépendances sont des abstractions injectées par le constructeur.
- */
+
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -114,6 +109,18 @@ public class ReservationServiceImpl implements IReservationService {
     public List<ReservationResponse> findEntre(LocalDate debut, LocalDate fin) {
         periodeValidator.verifier(debut, fin);
         return reservationRepository.findByDateDebutBetween(debut, fin).stream().map(mapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponse> debutApres(LocalDate date) {
+        return reservationRepository.findByDateDebutAfter(date).stream().map(mapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponse> finAvant(LocalDate date) {
+        return reservationRepository.findByDateFinBefore(date).stream().map(mapper::toResponse).toList();
     }
 
     private Reservation charger(Long id) {
