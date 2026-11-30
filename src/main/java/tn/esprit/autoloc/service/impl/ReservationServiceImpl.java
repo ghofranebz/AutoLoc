@@ -7,6 +7,7 @@ import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.domain.StatutReservation;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.dto.NombreReservationsParClientResponse;
 import tn.esprit.autoloc.dto.PeriodeRequest;
 import tn.esprit.autoloc.dto.ReservationRequest;
 import tn.esprit.autoloc.dto.ReservationResponse;
@@ -24,7 +25,12 @@ import tn.esprit.autoloc.service.validation.ReservationValidator;
 import java.time.LocalDate;
 import java.util.List;
 
-
+/**
+ * SRP : ce service orchestre « charger -> valider -> enregistrer ».
+ * La validation est déléguée à {@link ReservationValidator}, les transitions de statut
+ * à ReservationWorkflowServiceImpl.
+ * DIP : toutes les dépendances sont des abstractions injectées par le constructeur.
+ */
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -89,7 +95,7 @@ public class ReservationServiceImpl implements IReservationService {
     @Override
     @Transactional(readOnly = true)
     public List<ReservationResponse> findByClient(Long idClient) {
-        return reservationRepository.findByClient_IdClient(idClient).stream().map(mapper::toResponse).toList();
+        return reservationRepository.getReservationsByClient(idClient).stream().map(mapper::toResponse).toList();
     }
 
     @Override
@@ -111,6 +117,7 @@ public class ReservationServiceImpl implements IReservationService {
         return reservationRepository.findByDateDebutBetween(debut, fin).stream().map(mapper::toResponse).toList();
     }
 
+    // ===== Atelier Keywords =====
     @Override
     @Transactional(readOnly = true)
     public List<ReservationResponse> debutApres(LocalDate date) {
@@ -121,6 +128,16 @@ public class ReservationServiceImpl implements IReservationService {
     @Transactional(readOnly = true)
     public List<ReservationResponse> finAvant(LocalDate date) {
         return reservationRepository.findByDateFinBefore(date).stream().map(mapper::toResponse).toList();
+    }
+
+    // ===== Atelier JPQL =====
+    @Override
+    @Transactional(readOnly = true)
+    public List<NombreReservationsParClientResponse> nombreReservationsParClient() {
+        return reservationRepository.countReservationsByClient().stream()
+                .map(ligne -> new NombreReservationsParClientResponse(
+                        (Long) ligne[0], (String) ligne[1], (Long) ligne[2]))
+                .toList();
     }
 
     private Reservation charger(Long id) {

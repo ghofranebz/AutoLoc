@@ -33,9 +33,20 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
                                 @Param("dateDebut") LocalDate dateDebut,
                                 @Param("dateFin") LocalDate dateFin);
 
-
+    // ===== Atelier Keywords =====
+    // 14 : date de début après une date
     List<Reservation> findByDateDebutAfter(LocalDate date);
 
-
+    // 15 : date de fin avant une date
     List<Reservation> findByDateFinBefore(LocalDate date);
+
+    // ===== Atelier JPQL =====
+    // 2 : réservations d'un client (navigation r.client.idClient)
+    @Query("SELECT r FROM Reservation r WHERE r.client.idClient = :idClient")
+    List<Reservation> getReservationsByClient(@Param("idClient") Long idClient);
+
+    // 4 : nombre de réservations de chaque client (LEFT JOIN : un client sans réservation compte 0)
+    @Query("SELECT c.idClient, CONCAT(c.prenom, ' ', c.nom), COUNT(r) FROM Client c " +
+            "LEFT JOIN c.reservations r GROUP BY c.idClient, c.prenom, c.nom")
+    List<Object[]> countReservationsByClient();
 }

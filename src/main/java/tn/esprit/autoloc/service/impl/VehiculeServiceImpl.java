@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.dto.NombreVehiculesParAgenceResponse;
 import tn.esprit.autoloc.dto.VehiculeRequest;
 import tn.esprit.autoloc.dto.VehiculeResponse;
 import tn.esprit.autoloc.exception.BusinessRuleException;
@@ -23,7 +24,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-
+/**
+ * Atelier GoF/SOLID, partie B (SRP + DIP) : opérations métier sur les véhicules uniquement.
+ * Validation -> VehiculeValidator ; journalisation -> JournalisationService ; prix -> TarificationService.
+ * DIP : dépend de l'interface VehiculeRepository, injectée par Spring via le constructeur (@RequiredArgsConstructor).
+ */
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -112,7 +117,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Transactional(readOnly = true)
     public List<VehiculeResponse> findByAgence(Long idAgence) {
         loader.charger(agenceRepository, idAgence, "Agence");
-        return vehiculeRepository.findByAgence_IdAgence(idAgence).stream().map(mapper::toResponse).toList();
+        return vehiculeRepository.getVehiculesByAgence(idAgence).stream().map(mapper::toResponse).toList();
     }
 
     @Override
@@ -196,6 +201,16 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Transactional(readOnly = true)
     public List<VehiculeResponse> triesParTarifDecroissant() {
         return versResponses(vehiculeRepository.findAllByOrderByTarifJournalierDesc());
+    }
+
+    // ===== Atelier JPQL =====
+    @Override
+    @Transactional(readOnly = true)
+    public List<NombreVehiculesParAgenceResponse> nombreVehiculesParAgence() {
+        return vehiculeRepository.countVehiculesByAgence().stream()
+                .map(ligne -> new NombreVehiculesParAgenceResponse(
+                        (Long) ligne[0], (String) ligne[1], (Long) ligne[2]))
+                .toList();
     }
 
     /** Conversion entités -> DTO (évite de répéter stream().map().toList() dans chaque méthode). */

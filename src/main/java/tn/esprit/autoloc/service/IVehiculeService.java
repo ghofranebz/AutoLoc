@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.StatutVehicule;
+import tn.esprit.autoloc.dto.NombreVehiculesParAgenceResponse;
 import tn.esprit.autoloc.dto.VehiculeRequest;
 import tn.esprit.autoloc.dto.VehiculeResponse;
 
@@ -25,6 +26,7 @@ public interface IVehiculeService extends Consultable<VehiculeResponse, Long>,
 
     List<VehiculeResponse> findDisponibles(LocalDate dateDebut, LocalDate dateFin);
 
+    // ===== Atelier Keywords =====
     List<VehiculeResponse> findByMarque(String marque);
 
     List<VehiculeResponse> marqueContient(String valeur);
@@ -46,4 +48,7 @@ public interface IVehiculeService extends Consultable<VehiculeResponse, Long>,
     List<VehiculeResponse> disponiblesTriesParTarifCroissant();
 
     List<VehiculeResponse> triesParTarifDecroissant();
+
+    // ===== Atelier JPQL =====
+    List<NombreVehiculesParAgenceResponse> nombreVehiculesParAgence();
 }

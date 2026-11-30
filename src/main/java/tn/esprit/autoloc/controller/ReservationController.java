@@ -8,6 +8,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.StatutReservation;
+import tn.esprit.autoloc.dto.NombreReservationsParClientResponse;
 import tn.esprit.autoloc.dto.PeriodeRequest;
 import tn.esprit.autoloc.dto.ReservationRequest;
 import tn.esprit.autoloc.dto.ReservationResponse;
@@ -59,7 +60,7 @@ public class ReservationController {
         reservationService.delete(id);
     }
 
-    @Operation(summary = "Lister les réservations d'un client")
+    @Operation(summary = "JPQL 2 - Lister les réservations d'un client")
     @GetMapping("/client/{idClient}")
     public List<ReservationResponse> findByClient(@PathVariable("idClient") Long idClient) {
         return reservationService.findByClient(idClient);
@@ -101,5 +102,27 @@ public class ReservationController {
     @PatchMapping("/{id}/terminer")
     public ReservationResponse terminer(@PathVariable("id") Long id) {
         return workflowService.terminer(id);
+    }
+
+    // ===== Atelier Keywords =====
+    @Operation(summary = "14 - Réservations dont la date de début est après une date (yyyy-MM-dd)")
+    @GetMapping("/debut-apres")
+    public List<ReservationResponse> debutApres(
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return reservationService.debutApres(date);
+    }
+
+    @Operation(summary = "15 - Réservations dont la date de fin est avant une date (yyyy-MM-dd)")
+    @GetMapping("/fin-avant")
+    public List<ReservationResponse> finAvant(
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return reservationService.finAvant(date);
+    }
+
+    // ===== Atelier JPQL =====
+    @Operation(summary = "JPQL 4 - Nombre de réservations de chaque client")
+    @GetMapping("/stats/par-client")
+    public List<NombreReservationsParClientResponse> nombreReservationsParClient() {
+        return reservationService.nombreReservationsParClient();
     }
 }

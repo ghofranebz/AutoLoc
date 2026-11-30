@@ -81,4 +81,14 @@ public interface VehiculeRepository extends JpaRepository<Vehicule, Long> {
 
     // 18 : tous les véhicules, tarif décroissant
     List<Vehicule> findAllByOrderByTarifJournalierDesc();
+
+    // ===== Atelier JPQL =====
+    // 1 : véhicules d'une agence donnée (navigation v.agence.idAgence)
+    @Query("SELECT v FROM Vehicule v WHERE v.agence.idAgence = :idAgence")
+    List<Vehicule> getVehiculesByAgence(@Param("idAgence") Long idAgence);
+
+    // 3 : nombre de véhicules de chaque agence (LEFT JOIN : une agence sans véhicule compte 0)
+    @Query("SELECT a.idAgence, a.nom, COUNT(v) FROM Agence a LEFT JOIN a.vehicules v " +
+            "GROUP BY a.idAgence, a.nom")
+    List<Object[]> countVehiculesByAgence();
 }
