@@ -19,8 +19,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Deux interfaces de service injectées (ISP) : CRUD/recherche d'un côté, gestion de l'autre. */
-@Tag(name = "Véhicules", description = "Gestion de la flotte de véhicules")
+/** Deux interfaces de service injectées (ISP) : CRUD/recherche d'un côté, statut de l'autre.
+ *  Les affectations sont dans AffectationController. */
+@Tag(name = "Véhicules", description = "Gestion de la flotte de véhicules (affectation : voir /api/affectations)")
 @RestController
 @RequestMapping("/api/vehicules")
 @RequiredArgsConstructor
@@ -94,27 +95,6 @@ public class VehiculeController {
             @RequestParam("dateDebut") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
             @RequestParam("dateFin") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
         return vehiculeService.findDisponibles(dateDebut, dateFin);
-    }
-
-    @Operation(summary = "Affecter un véhicule à une agence")
-    @PatchMapping("/{idVehicule}/agence/{idAgence}")
-    public VehiculeResponse affecterVehicule(@PathVariable("idVehicule") Long idVehicule,
-                                             @PathVariable("idAgence") Long idAgence) {
-        return gestionService.affecterVehicule(idVehicule, idAgence);
-    }
-
-    @Operation(summary = "Affecter (installer) un équipement sur un véhicule", description = "409 s'il est déjà installé.")
-    @PostMapping("/{idVehicule}/equipements/{idEquipement}")
-    public VehiculeResponse affecterEquipement(@PathVariable("idVehicule") Long idVehicule,
-                                               @PathVariable("idEquipement") Long idEquipement) {
-        return gestionService.affecterEquipement(idVehicule, idEquipement);
-    }
-
-    @Operation(summary = "Désaffecter (retirer) un équipement d'un véhicule", description = "400 si le véhicule ne l'a pas.")
-    @DeleteMapping("/{idVehicule}/equipements/{idEquipement}")
-    public VehiculeResponse desaffecterEquipement(@PathVariable("idVehicule") Long idVehicule,
-                                                  @PathVariable("idEquipement") Long idEquipement) {
-        return gestionService.desaffecterEquipement(idVehicule, idEquipement);
     }
 
     @Operation(summary = "Changer le statut d'un véhicule (DISPONIBLE, LOUE, MAINTENANCE)")

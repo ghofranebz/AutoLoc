@@ -40,6 +40,13 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     // 15 : date de fin avant une date
     List<Reservation> findByDateFinBefore(LocalDate date);
 
+    // ===== Spring Scheduler =====
+    // réservations CONFIRMEE dont la date de fin est passée (-> TERMINEE chaque nuit)
+    List<Reservation> findByStatutAndDateFinBefore(StatutReservation statut, LocalDate date);
+
+    // réservations EN_ATTENTE dont la date de début est passée (-> ANNULEE toutes les heures)
+    List<Reservation> findByStatutAndDateDebutBefore(StatutReservation statut, LocalDate date);
+
     // ===== Atelier JPQL =====
     // 2 : réservations d'un client (navigation r.client.idClient)
     @Query("SELECT r FROM Reservation r WHERE r.client.idClient = :idClient")

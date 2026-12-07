@@ -11,12 +11,6 @@ public interface IEmployeService extends Consultable<EmployeResponse, Long>,
 
     EmployeResponse add(EmployeRequest request);
 
-    /** Affectation @ManyToOne : rattache un employé SANS agence à une agence. */
-    EmployeResponse affecterEmploye(Long idEmploye, Long idAgence);
-
-    /** Désaffectation @ManyToOne : retire l'employé de son agence (l'employé n'est pas supprimé). */
-    EmployeResponse desaffecterEmploye(Long idEmploye);
-
     List<EmployeResponse> findByRole(RoleEmploye role);
 
     List<EmployeResponse> findByAgence(Long idAgence, RoleEmploye role);
